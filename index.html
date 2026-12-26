@@ -60,6 +60,16 @@
       margin-left: 0.5rem;
       vertical-align: middle;
     }
+    .tier-badge {
+      font-size: 0.72rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid #3f3f46;
+      background: #18181b;
+      color: #f4f4f5;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
 
     .btn {
       padding: 0.6rem 1rem;
@@ -90,9 +100,15 @@
     }
     .link-btn:hover { color: var(--text); }
 
+    .auth-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: start;
+      margin: 2rem auto;
+      max-width: 960px;
+    }
     .auth-box {
-      max-width: 440px;
-      margin: 3rem auto;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -118,6 +134,29 @@
     .msg { font-size: 0.88rem; margin-bottom: 1rem; min-height: 1.2em; }
     .msg.ok { color: var(--ok); }
     .msg.err { color: var(--err); }
+
+    .promo-stack { display: flex; flex-direction: column; gap: 1rem; }
+    .promo-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem 1.4rem;
+    }
+    .promo-card.featured {
+      border-color: #52525b;
+      background: linear-gradient(135deg, #16161a 0%, #0d0d0f 100%);
+    }
+    .promo-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.45rem;
+    }
+    .promo-bonus {
+      color: var(--ok);
+      font-weight: 600;
+      font-size: 0.86rem;
+    }
 
     .grid-top {
       display: grid;
@@ -153,6 +192,14 @@
       justify-content: space-between;
       min-height: 185px;
     }
+    .metal-card.student {
+      background: linear-gradient(135deg, #111f24 0%, #090d10 60%, #1d323a 100%);
+      border-color: #2c4a55;
+    }
+    .metal-card.premium {
+      background: linear-gradient(135deg, #272115 0%, #0c0a06 60%, #3d311c 100%);
+      border-color: #6b542b;
+    }
 
     .grid-actions {
       display: grid;
@@ -167,8 +214,8 @@
     .minus { color: #f4f4f5; font-weight: 600; }
     .hidden { display: none !important; }
 
-    @media (max-width: 820px) {
-      .grid-top, .grid-actions, .grid-3 { grid-template-columns: 1fr; }
+    @media (max-width: 860px) {
+      .auth-layout, .grid-top, .grid-actions, .grid-3 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -184,554 +231,80 @@
   </header>
 
   <main class="wrap">
-    <!-- LOGOWANIE / REJESTRACJA / RESET HASŁA -->
-    <section id="authSection" class="auth-box">
-      <h1 class="serif" style="font-size:1.8rem; margin-bottom:0.35rem;">Witaj w Medium Bank</h1>
-      <p class="muted" style="margin-bottom:1.25rem;">Demo konta osobistego i panelu admina (zapis lokalny w przeglądarce).</p>
+    <!-- LOGOWANIE / REJESTRACJA / RESET HASŁA + PROMOCJE -->
+    <section id="authSection" class="auth-layout">
+      <div class="auth-box">
+        <h1 class="serif" style="font-size:1.8rem; margin-bottom:0.35rem;">Witaj w Medium Bank</h1>
+        <p class="muted" style="margin-bottom:1.25rem;">Wybierz plan dopasowany do siebie i odbierz bonus na start.</p>
 
-      <div class="tabs" id="authTabs">
-        <button type="button" class="tab active" id="tabLogin" onclick="switchTab('login')">Logowanie</button>
-        <button type="button" class="tab" id="tabRegister" onclick="switchTab('register')">Załóż konto</button>
-      </div>
-
-      <!-- Logowanie -->
-      <form id="loginForm" onsubmit="loginUser(event)">
-        <label>Login</label>
-        <input id="loginUsername" required placeholder="Twój login" />
-        <label>Hasło</label>
-        <input id="loginPassword" type="password" required placeholder="••••••••" />
-        <div id="loginMsg" class="msg"></div>
-        <button class="btn btn-primary" style="width:100%;" type="submit">Zaloguj się</button>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.9rem; flex-wrap:wrap; gap:0.5rem;">
-          <span class="muted">Demo: <span class="mono">janek</span> / <span class="mono">1234</span></span>
-          <button type="button" class="link-btn" onclick="switchTab('reset')">Nie pamiętasz hasła?</button>
-        </div>
-      </form>
-
-      <!-- Rejestracja -->
-      <form id="registerForm" class="hidden" onsubmit="registerUser(event)">
-        <label>Imię i nazwisko</label>
-        <input id="regName" required placeholder="np. Anna Nowak" />
-        <label>Login</label>
-        <input id="regUsername" required placeholder="np. ania" />
-        <label>Hasło</label>
-        <input id="regPassword" type="password" required minlength="4" placeholder="min. 4 znaki" />
-        <div id="regMsg" class="msg"></div>
-        <button class="btn btn-primary" style="width:100%;" type="submit">Utwórz konto (bonus 1 000 zł)</button>
-      </form>
-
-      <!-- Reset hasła -->
-      <form id="resetForm" class="hidden" onsubmit="resetPassword(event)">
-        <p class="muted" style="margin-bottom:1rem;">Wpisz swój login oraz dokładne imię i nazwisko z rejestracji, aby ustawić nowe hasło.</p>
-        <label>Login</label>
-        <input id="resetUsername" required placeholder="np. janek" />
-        <label>Imię i nazwisko (potwierdzenie)</label>
-        <input id="resetName" required placeholder="np. Jan Kowalski" />
-        <label>Nowe hasło</label>
-        <input id="resetNewPassword" type="password" required minlength="4" placeholder="min. 4 znaki" />
-        <div id="resetMsg" class="msg"></div>
-        <button class="btn btn-primary" style="width:100%;" type="submit">Zresetuj hasło</button>
-        <div style="text-align:center; margin-top:0.9rem;">
-          <button type="button" class="link-btn" onclick="switchTab('login')">Wróć do logowania</button>
-        </div>
-      </form>
-    </section>
-
-    <!-- PANEL ADMINA -->
-    <section id="adminSection" class="hidden">
-      <div class="grid-3">
-        <div class="card" style="margin-bottom:0;">
-          <div class="muted">Liczba klientów</div>
-          <div class="balance serif" id="adminUserCount">0</div>
-        </div>
-        <div class="card" style="margin-bottom:0;">
-          <div class="muted">Łączne środki w banku</div>
-          <div class="balance serif" id="adminTotalFunds">0,00 zł</div>
-        </div>
-        <div class="card" style="margin-bottom:0;">
-          <div class="muted">Liczba operacji</div>
-          <div class="balance serif" id="adminTxCount">0</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
-          <h2 class="serif" style="font-size:1.35rem;">Zarządzanie użytkownikami</h2>
-          <button class="btn btn-danger btn-sm" onclick="resetDemo()">Resetuj dane demo</button>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Login</th>
-                <th>Imię i nazwisko</th>
-                <th>Numer rachunku</th>
-                <th>Saldo</th>
-                <th>Akcje</th>
-              </tr>
-            </thead>
-            <tbody id="adminUsersBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2 class="serif" style="font-size:1.35rem; margin-bottom:0.8rem;">Ostatnie transakcje w całym banku</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Konto</th>
-                <th>Data</th>
-                <th>Opis</th>
-                <th>Kwota</th>
-              </tr>
-            </thead>
-            <tbody id="adminTxBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- PANEL KLIENTA -->
-    <section id="dashboardSection" class="hidden">
-      <div class="grid-top">
-        <div class="card" style="margin-bottom:0;">
-          <div class="muted">Dostępne środki</div>
-          <div class="balance serif" id="balanceText">0,00 zł</div>
-          <div class="muted">Numer rachunku: <span class="mono" id="ibanText"></span></div>
+        <div class="tabs" id="authTabs">
+          <button type="button" class="tab active" id="tabLogin" onclick="switchTab('login')">Logowanie</button>
+          <button type="button" class="tab" id="tabRegister" onclick="switchTab('register')">Załóż konto</button>
         </div>
 
-        <div class="metal-card">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span class="serif" style="font-size:1.25rem; font-weight:700;">Medium Bank</span>
-            <span class="muted">DEBIT</span>
+        <!-- Logowanie -->
+        <form id="loginForm" onsubmit="loginUser(event)">
+          <label>Login</label>
+          <input id="loginUsername" required placeholder="Twój login" />
+          <label>Hasło</label>
+          <input id="loginPassword" type="password" required placeholder="••••••••" />
+          <div id="loginMsg" class="msg"></div>
+          <button class="btn btn-primary" style="width:100%;" type="submit">Zaloguj się</button>
+          <div style="text-align:right; margin-top:0.9rem;">
+            <button type="button" class="link-btn" onclick="switchTab('reset')">Nie pamiętasz hasła?</button>
           </div>
-          <div class="mono" style="letter-spacing:0.14em;">4532 •••• •••• <span id="cardLast4">0000</span></div>
-          <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:#d4d4d8;">
-            <span id="cardHolder">KLIENT</span>
-            <span>12/30</span>
+        </form>
+
+        <!-- Rejestracja -->
+        <form id="registerForm" class="hidden" onsubmit="registerUser(event)">
+          <label>Imię i nazwisko</label>
+          <input id="regName" required placeholder="np. Anna Nowak" />
+          <label>Login</label>
+          <input id="regUsername" required placeholder="np. ania" />
+          <label>Hasło</label>
+          <input id="regPassword" type="password" required minlength="4" placeholder="min. 4 znaki" />
+          <label>Typ konta</label>
+          <select id="regTier">
+            <option value="smart">Konto Smart — bonus 150 zł na start</option>
+            <option value="student">Konto Student — bonus 250 zł na start</option>
+            <option value="premium">Konto Premium — bonus 500 zł na start</option>
+          </select>
+          <div id="regMsg" class="msg"></div>
+          <button class="btn btn-primary" style="width:100%;" type="submit">Utwórz konto</button>
+        </form>
+
+        <!-- Reset hasła -->
+        <form id="resetForm" class="hidden" onsubmit="resetPassword(event)">
+          <p class="muted" style="margin-bottom:1rem;">Wpisz swój login oraz dokładne imię i nazwisko z rejestracji, aby ustawić nowe hasło.</p>
+          <label>Login</label>
+          <input id="resetUsername" required placeholder="Twój login" />
+          <label>Imię i nazwisko (potwierdzenie)</label>
+          <input id="resetName" required placeholder="np. Anna Nowak" />
+          <label>Nowe hasło</label>
+          <input id="resetNewPassword" type="password" required minlength="4" placeholder="min. 4 znaki" />
+          <div id="resetMsg" class="msg"></div>
+          <button class="btn btn-primary" style="width:100%;" type="submit">Zresetuj hasło</button>
+          <div style="text-align:center; margin-top:0.9rem;">
+            <button type="button" class="link-btn" onclick="switchTab('login')">Wróć do logowania</button>
           </div>
-        </div>
+        </form>
       </div>
 
-      <div class="grid-actions">
-        <div class="card">
-          <h2 class="serif" style="font-size:1.3rem; margin-bottom:0.8rem;">Przelew wewnętrzny</h2>
-          <form onsubmit="sendTransfer(event)">
-            <label>Odbiorca (login innego konta)</label>
-            <input id="transferTo" required placeholder="np. janek" />
-            <label>Kwota (PLN)</label>
-            <input id="transferAmount" type="number" step="0.01" min="0.01" required placeholder="100.00" />
-            <label>Tytuł</label>
-            <input id="transferTitle" placeholder="Zwrot za kawę" />
-            <div id="transferMsg" class="msg"></div>
-            <button class="btn btn-primary" type="submit">Wyślij przelew</button>
-          </form>
+      <!-- Oferta i promocje -->
+      <div class="promo-stack">
+        <div style="margin-bottom:0.25rem;">
+          <h2 class="serif" style="font-size:1.45rem;">Promocje na start</h2>
+          <p class="muted">Bonus wpada automatycznie na saldo zaraz po założeniu konta.</p>
         </div>
 
-        <div class="card">
-          <h2 class="serif" style="font-size:1.3rem; margin-bottom:0.8rem;">Wpłata / Wypłata demo</h2>
-          <form onsubmit="adjustBalance(event)">
-            <label>Operacja</label>
-            <select id="adjustType">
-              <option value="deposit">Wpłata środków</option>
-              <option value="withdraw">Wypłata środków</option>
-            </select>
-            <label>Kwota (PLN)</label>
-            <input id="adjustAmount" type="number" step="0.01" min="0.01" required placeholder="500.00" />
-            <div id="adjustMsg" class="msg"></div>
-            <button class="btn" type="submit">Zatwierdź</button>
-          </form>
+        <div class="promo-card">
+          <div class="promo-head">
+            <strong class="serif" style="font-size:1.15rem;">Konto Smart</strong>
+            <span class="promo-bonus">+150 zł na start</span>
+          </div>
+          <p class="muted">0 zł za prowadzenie konta i kartę przy min. 1 płatności miesięcznie. Szybki start na co dzień.</p>
         </div>
-      </div>
 
-      <div class="card">
-        <h2 class="serif" style="font-size:1.3rem; margin-bottom:0.8rem;">Historia transakcji</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Data</th>
-                <th>Opis</th>
-                <th>Kwota</th>
-              </tr>
-            </thead>
-            <tbody id="txBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <script>
-    const STORAGE_USERS = 'medium_bank_users_v2';
-    const STORAGE_SESSION = 'medium_bank_session_v2';
-
-    const ADMIN_CREDENTIALS = {
-      username: 'admin',
-      password: btoa('admin2026')
-    };
-
-    function defaultUsers() {
-      return {
-        janek: {
-          name: 'Jan Kowalski',
-          password: btoa('1234'),
-          iban: 'PL61 1090 1014 0000 0712 1981 2874',
-          last4: '8910',
-          balance: 4250.00,
-          tx: [{ date: 'Dzisiaj', desc: 'Wpłata powitalna Medium Bank', amount: 4250.00 }]
-        }
-      };
-    }
-
-    function loadUsers() {
-      const raw = localStorage.getItem(STORAGE_USERS);
-      if (raw) return JSON.parse(raw);
-      const seed = defaultUsers();
-      localStorage.setItem(STORAGE_USERS, JSON.stringify(seed));
-      return seed;
-    }
-
-    function saveUsers(users) {
-      localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
-    }
-
-    function fmt(val) {
-      return val.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' zł';
-    }
-
-    function switchTab(mode) {
-      const tabs = document.getElementById('authTabs');
-      const loginForm = document.getElementById('loginForm');
-      const regForm = document.getElementById('registerForm');
-      const resetForm = document.getElementById('resetForm');
-
-      document.getElementById('loginMsg').textContent = '';
-      document.getElementById('regMsg').textContent = '';
-      document.getElementById('resetMsg').textContent = '';
-
-      if (mode === 'reset') {
-        tabs.classList.add('hidden');
-        loginForm.classList.add('hidden');
-        regForm.classList.add('hidden');
-        resetForm.classList.remove('hidden');
-        return;
-      }
-
-      tabs.classList.remove('hidden');
-      resetForm.classList.add('hidden');
-      const isLogin = mode === 'login';
-      document.getElementById('tabLogin').classList.toggle('active', isLogin);
-      document.getElementById('tabRegister').classList.toggle('active', !isLogin);
-      loginForm.classList.toggle('hidden', !isLogin);
-      regForm.classList.toggle('hidden', isLogin);
-    }
-
-    function registerUser(e) {
-      e.preventDefault();
-      const name = document.getElementById('regName').value.trim();
-      const username = document.getElementById('regUsername').value.trim().toLowerCase();
-      const password = document.getElementById('regPassword').value;
-      const msg = document.getElementById('regMsg');
-
-      if (username === ADMIN_CREDENTIALS.username) {
-        msg.textContent = 'Ten login jest zarezerwowany dla administratora.';
-        msg.className = 'msg err';
-        return;
-      }
-
-      const users = loadUsers();
-      if (users[username]) {
-        msg.textContent = 'Taki login już istnieje.';
-        msg.className = 'msg err';
-        return;
-      }
-
-      const rand4 = String(Math.floor(1000 + Math.random() * 9000));
-      users[username] = {
-        name,
-        password: btoa(password),
-        iban: `PL88 2490 0005 0000 4530 ${rand4} 9912`,
-        last4: rand4,
-        balance: 1000.00,
-        tx: [{ date: 'Dzisiaj', desc: 'Bonus na start', amount: 1000.00 }]
-      };
-      saveUsers(users);
-      localStorage.setItem(STORAGE_SESSION, username);
-      render();
-    }
-
-    function resetPassword(e) {
-      e.preventDefault();
-      const username = document.getElementById('resetUsername').value.trim().toLowerCase();
-      const name = document.getElementById('resetName').value.trim().toLowerCase();
-      const newPass = document.getElementById('resetNewPassword').value;
-      const msg = document.getElementById('resetMsg');
-
-      if (username === ADMIN_CREDENTIALS.username) {
-        msg.textContent = 'Nie można zresetować hasła administratora z tego formularza.';
-        msg.className = 'msg err';
-        return;
-      }
-
-      const users = loadUsers();
-      const u = users[username];
-      if (!u || u.name.trim().toLowerCase() !== name) {
-        msg.textContent = 'Nieprawidłowy login lub imię i nazwisko.';
-        msg.className = 'msg err';
-        return;
-      }
-
-      u.password = btoa(newPass);
-      saveUsers(users);
-      e.target.reset();
-      msg.textContent = 'Hasło zostało zmienione! Możesz się teraz zalogować.';
-      msg.className = 'msg ok';
-    }
-
-    function loginUser(e) {
-      e.preventDefault();
-      const username = document.getElementById('loginUsername').value.trim().toLowerCase();
-      const password = document.getElementById('loginPassword').value;
-      const msg = document.getElementById('loginMsg');
-
-      if (username === ADMIN_CREDENTIALS.username && btoa(password) === ADMIN_CREDENTIALS.password) {
-        msg.textContent = '';
-        localStorage.setItem(STORAGE_SESSION, '__ADMIN__');
-        render();
-        return;
-      }
-
-      const users = loadUsers();
-      const u = users[username];
-      if (!u || u.password !== btoa(password)) {
-        msg.textContent = 'Nieprawidłowy login lub hasło.';
-        msg.className = 'msg err';
-        return;
-      }
-      msg.textContent = '';
-      localStorage.setItem(STORAGE_SESSION, username);
-      render();
-    }
-
-    function logout() {
-      localStorage.removeItem(STORAGE_SESSION);
-      switchTab('login');
-      render();
-    }
-
-    function adminAddFunds(username) {
-      const val = prompt(`Ile PLN dodać (lub odjąć ze znakiem -) użytkownikowi ${username}?`, '500');
-      if (val === null) return;
-      const amount = parseFloat(val.replace(',', '.'));
-      if (isNaN(amount) || amount === 0) return;
-
-      const users = loadUsers();
-      if (!users[username]) return;
-
-      const now = new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
-      users[username].balance += amount;
-      users[username].tx.unshift({
-        date: `Dziś ${now}`,
-        desc: 'Korekta salda przez Administratora',
-        amount
-      });
-      saveUsers(users);
-      render();
-    }
-
-    function adminResetPassword(username) {
-      const newPass = prompt(`Wpisz nowe hasło (min. 4 znaki) dla użytkownika ${username}:`);
-      if (newPass === null) return;
-      if (newPass.trim().length < 4) {
-        alert('Hasło musi mieć minimum 4 znaki.');
-        return;
-      }
-
-      const users = loadUsers();
-      if (!users[username]) return;
-      users[username].password = btoa(newPass.trim());
-      saveUsers(users);
-      alert(`Hasło użytkownika ${username} zostało zmienione.`);
-    }
-
-    function adminDeleteUser(username) {
-      if (!confirm(`Czy na pewno chcesz usunąć konto "${username}"?`)) return;
-      const users = loadUsers();
-      delete users[username];
-      saveUsers(users);
-      render();
-    }
-
-    function resetDemo() {
-      if (!confirm('Przywrócić domyślne dane (wszystkie nowe konta znikną)?')) return;
-      localStorage.setItem(STORAGE_USERS, JSON.stringify(defaultUsers()));
-      render();
-    }
-
-    function sendTransfer(e) {
-      e.preventDefault();
-      const me = localStorage.getItem(STORAGE_SESSION);
-      const to = document.getElementById('transferTo').value.trim().toLowerCase();
-      const amount = parseFloat(document.getElementById('transferAmount').value);
-      const title = document.getElementById('transferTitle').value.trim() || 'Przelew wewnętrzny';
-      const msg = document.getElementById('transferMsg');
-
-      const users = loadUsers();
-      if (to === me) {
-        msg.textContent = 'Nie możesz wysłać przelewu do samego siebie.';
-        msg.className = 'msg err';
-        return;
-      }
-      if (!users[to]) {
-        msg.textContent = 'Nie znaleziono odbiorcy o takim loginie.';
-        msg.className = 'msg err';
-        return;
-      }
-      if (amount <= 0 || users[me].balance < amount) {
-        msg.textContent = 'Brak wystarczających środków.';
-        msg.className = 'msg err';
-        return;
-      }
-
-      const now = new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
-      users[me].balance -= amount;
-      users[to].balance += amount;
-      users[me].tx.unshift({ date: `Dziś ${now}`, desc: `Przelew do ${users[to].name} — ${title}`, amount: -amount });
-      users[to].tx.unshift({ date: `Dziś ${now}`, desc: `Przelew od ${users[me].name} — ${title}`, amount });
-
-      saveUsers(users);
-      e.target.reset();
-      msg.textContent = 'Przelew wysłany.';
-      msg.className = 'msg ok';
-      render();
-    }
-
-    function adjustBalance(e) {
-      e.preventDefault();
-      const me = localStorage.getItem(STORAGE_SESSION);
-      const type = document.getElementById('adjustType').value;
-      const amount = parseFloat(document.getElementById('adjustAmount').value);
-      const msg = document.getElementById('adjustMsg');
-
-      const users = loadUsers();
-      if (type === 'withdraw' && users[me].balance < amount) {
-        msg.textContent = 'Za mało środków na wypłatę.';
-        msg.className = 'msg err';
-        return;
-      }
-
-      const now = new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
-      if (type === 'deposit') {
-        users[me].balance += amount;
-        users[me].tx.unshift({ date: `Dziś ${now}`, desc: 'Wpłata gotówkowa (demo)', amount });
-      } else {
-        users[me].balance -= amount;
-        users[me].tx.unshift({ date: `Dziś ${now}`, desc: 'Wypłata gotówkowa (demo)', amount: -amount });
-      }
-
-      saveUsers(users);
-      e.target.reset();
-      msg.textContent = 'Zapisano operację.';
-      msg.className = 'msg ok';
-      render();
-    }
-
-    function render() {
-      const me = localStorage.getItem(STORAGE_SESSION);
-      const users = loadUsers();
-      const auth = document.getElementById('authSection');
-      const dash = document.getElementById('dashboardSection');
-      const admin = document.getElementById('adminSection');
-      const navRight = document.getElementById('navRight');
-      const adminBadge = document.getElementById('adminBadge');
-
-      if (!me) {
-        auth.classList.remove('hidden');
-        dash.classList.add('hidden');
-        admin.classList.add('hidden');
-        navRight.classList.add('hidden');
-        adminBadge.classList.add('hidden');
-        switchTab('login');
-        return;
-      }
-
-      auth.classList.add('hidden');
-      navRight.classList.remove('hidden');
-
-      if (me === '__ADMIN__') {
-        dash.classList.add('hidden');
-        admin.classList.remove('hidden');
-        adminBadge.classList.remove('hidden');
-        document.getElementById('navUser').textContent = 'Administrator';
-
-        const keys = Object.keys(users);
-        let totalFunds = 0;
-        const allTx = [];
-
-        document.getElementById('adminUsersBody').innerHTML = keys.map(k => {
-          const u = users[k];
-          totalFunds += u.balance;
-          u.tx.forEach(t => allTx.push({ user: k, ...t }));
-          return `
-            <tr>
-              <td class="mono">${k}</td>
-              <td>${u.name}</td>
-              <td class="mono muted">${u.iban}</td>
-              <td style="font-weight:600;">${fmt(u.balance)}</td>
-              <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-                <button class="btn btn-sm" onclick="adminAddFunds('${k}')">± Saldo</button>
-                <button class="btn btn-sm" onclick="adminResetPassword('${k}')">Hasło</button>
-                <button class="btn btn-danger btn-sm" onclick="adminDeleteUser('${k}')">Usuń</button>
-              </td>
-            </tr>
-          `;
-        }).join('');
-
-        document.getElementById('adminUserCount').textContent = keys.length;
-        document.getElementById('adminTotalFunds').textContent = fmt(totalFunds);
-        document.getElementById('adminTxCount').textContent = allTx.length;
-
-        document.getElementById('adminTxBody').innerHTML = allTx.slice(0, 30).map(t => `
-          <tr>
-            <td class="mono">${t.user}</td>
-            <td class="muted">${t.date}</td>
-            <td>${t.desc}</td>
-            <td class="${t.amount >= 0 ? 'plus' : 'minus'}">${t.amount >= 0 ? '+' : ''}${fmt(t.amount)}</td>
-          </tr>
-        `).join('');
-        return;
-      }
-
-      if (!users[me]) {
-        logout();
-        return;
-      }
-
-      admin.classList.add('hidden');
-      adminBadge.classList.add('hidden');
-      dash.classList.remove('hidden');
-
-      const u = users[me];
-      document.getElementById('navUser').textContent = u.name;
-      document.getElementById('balanceText').textContent = fmt(u.balance);
-      document.getElementById('ibanText').textContent = u.iban;
-      document.getElementById('cardLast4').textContent = u.last4;
-      document.getElementById('cardHolder').textContent = u.name.toUpperCase();
-
-      document.getElementById('txBody').innerHTML = u.tx.map(t => `
-        <tr>
-          <td class="muted">${t.date}</td>
-          <td>${t.desc}</td>
-          <td class="${t.amount >= 0 ? 'plus' : 'minus'}">${t.amount >= 0 ? '+' : ''}${fmt(t.amount)}</td>
-        </tr>
-      `).join('');
-    }
-
-    loadUsers();
-    render();
-  </script>
-</body>
-</html>
+        <div class="promo-card">
+          <div class="promo-head">
+            <strong class="serif" style="
