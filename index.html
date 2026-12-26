@@ -114,4 +114,743 @@
       border-radius: 14px;
       padding: 2rem;
     }
-    .tabs {
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 1.5rem; }
+    .tab {
+      padding: 0.6rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tab.active { background: #fff; color: #000; border-color: #fff; font-weight: 600; }
+
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 0.35rem; }
+    input, select {
+      width: 100%;
+      padding: 0.7rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #09090b;
+      color: var(--text);
+      margin-bottom: 1rem;
+      font-family: inherit;
+    }
+    input:focus, select:focus { outline: none; border-color: #fff; }
+
+    .msg { font-size: 0.88rem; margin-bottom: 1rem; min-height: 1.2em; }
+    .msg.ok { color: var(--ok); }
+    .msg.err { color: var(--err); }
+
+    .promo-stack { display: flex; flex-direction: column; gap: 0.85rem; }
+    .promo-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.05rem 1.25rem;
+    }
+    .promo-card.featured {
+      border-color: #6b542b;
+      background: linear-gradient(135deg, #1b170f 0%, #0d0d0f 100%);
+    }
+    .promo-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.35rem;
+      gap: 0.5rem;
+    }
+    .promo-bonus { color: var(--ok); font-weight: 600; font-size: 0.86rem; white-space: nowrap; }
+
+    .grid-top {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .balance { font-size: 2.3rem; font-weight: 700; margin: 0.3rem 0; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.84rem; }
+
+    .metal-card {
+      background: linear-gradient(135deg, #1d1d22 0%, #09090b 60%, #27272a 100%);
+      border: 1px solid #3f3f46;
+      border-radius: 14px;
+      padding: 1.4rem;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 185px;
+    }
+    .metal-card.student {
+      background: linear-gradient(135deg, #111f24 0%, #090d10 60%, #1d323a 100%);
+      border-color: #2c4a55;
+    }
+    .metal-card.duo {
+      background: linear-gradient(135deg, #1e1426 0%, #0b090e 60%, #342142 100%);
+      border-color: #5b3b73;
+    }
+    .metal-card.business {
+      background: linear-gradient(135deg, #122119 0%, #080d0b 60%, #1d3629 100%);
+      border-color: #2e5943;
+    }
+    .metal-card.premium {
+      background: linear-gradient(135deg, #272115 0%, #0c0a06 60%, #3d311c 100%);
+      border-color: #6b542b;
+    }
+
+    .grid-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 650px; }
+    th, td { text-align: left; padding: 0.75rem 0.5rem; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+    th { color: var(--muted); font-weight: 500; }
+    .plus { color: var(--ok); font-weight: 600; }
+    .minus { color: #f4f4f5; font-weight: 600; }
+
+    @media (max-width: 900px) {
+      .auth-layout, .grid-top, .grid-actions, .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a href="#" class="brand serif">Medium Bank <span id="adminBadge" class="badge" style="display:none;">Admin</span></a>
+      <div id="navRight" class="nav-right" style="display:none;">
+        <span id="navUser" class="muted"></span>
+        <button type="button" class="btn" onclick="logout()">Wyloguj</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- LOGOWANIE / REJESTRACJA / RESET HASŁA + PROMOCJE -->
+    <section id="authSection" class="auth-layout">
+      <div class="auth-box">
+        <h1 class="serif" style="font-size:1.8rem; margin-bottom:0.35rem;">Witaj w Medium Bank</h1>
+        <p class="muted" style="margin-bottom:1.25rem;">Wybierz konto dopasowane do siebie i odbierz bonus na start.</p>
+
+        <div class="tabs" id="authTabs">
+          <button type="button" class="tab active" id="tabLogin" onclick="switchTab('login')">Logowanie</button>
+          <button type="button" class="tab" id="tabRegister" onclick="switchTab('register')">Załóż konto</button>
+        </div>
+
+        <!-- Logowanie -->
+        <form id="loginForm" onsubmit="loginUser(event)">
+          <label for="loginUsername">Login</label>
+          <input id="loginUsername" required placeholder="Twój login" autocomplete="username" />
+          <label for="loginPassword">Hasło</label>
+          <input id="loginPassword" type="password" required placeholder="••••••••" autocomplete="current-password" />
+          <div id="loginMsg" class="msg"></div>
+          <button class="btn btn-primary" style="width:100%;" type="submit">Zaloguj się</button>
+          <div style="text-align:right; margin-top:0.9rem;">
+            <button type="button" class="link-btn" onclick="switchTab('reset')">Nie pamiętasz hasła?</button>
+          </div>
+        </form>
+
+        <!-- Rejestracja -->
+        <form id="registerForm" style="display:none;" onsubmit="registerUser(event)">
+          <label for="regName">Imię i nazwisko</label>
+          <input id="regName" required placeholder="np. Anna Nowak" />
+          <label for="regUsername">Login</label>
+          <input id="regUsername" required placeholder="np. ania" autocomplete="username" />
+          <label for="regPassword">Hasło</label>
+          <input id="regPassword" type="password" required minlength="4" placeholder="min. 4 znaki" autocomplete="new-password" />
+          <label for="regTier">Wybierz konto</label>
+          <select id="regTier">
+            <option value="smart">Smart — bonus 150 zł na start</option>
+            <option value="student">Student — bonus 250 zł na start</option>
+            <option value="duo">Duo — bonus 350 zł na start</option>
+            <option value="business">Business — bonus 750 zł na start</option>
+            <option value="premium">Premium — bonus 500 zł na start</option>
+          </select>
+          <div id="regMsg" class="msg"></div>
+          <button class="btn btn-primary" style="width:100%;" type="submit">Utwórz konto</button>
+        </form>
+
+        <!-- Reset hasła -->
+        <form id="resetForm" style="display:none;" onsubmit="resetPassword(event)">
+          <p class="muted" style="margin-bottom:1rem;">Wpisz swój login oraz dokładne imię i nazwisko z rejestracji, aby ustawić nowe hasło.</p>
+          <label for="resetUsername">Login</label>
+          <input id="resetUsername" required placeholder="Twój login" />
+          <label for="resetName">Imię i nazwisko (potwierdzenie)</label>
+          <input id="resetName" required placeholder="np. Anna Nowak" />
+          <label for="resetNewPassword">Nowe hasło</label>
+          <input id="resetNewPassword" type="password" required minlength="4" placeholder="min. 4 znaki" />
+          <div id="resetMsg" class="msg"></div>
+          <button class="btn btn-primary" style="width:100%;" type="submit">Zresetuj hasło</button>
+          <div style="text-align:center; margin-top:0.9rem;">
+            <button type="button" class="link-btn" onclick="switchTab('login')">Wróć do logowania</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Oferta i promocje -->
+      <div class="promo-stack">
+        <div style="margin-bottom:0.15rem;">
+          <h2 class="serif" style="font-size:1.45rem;">Konta i promocje na start</h2>
+          <p class="muted">Bonus wpada automatycznie po założeniu konta (wersja demo w przeglądarce).</p>
+        </div>
+
+        <div class="promo-card">
+          <div class="promo-head">
+            <strong class="serif" style="font-size:1.08rem;">Konto Smart</strong>
+            <span class="promo-bonus">+150 zł</span>
+          </div>
+          <p class="muted">0 zł za prowadzenie rachunku, prosty start na co dzień.</p>
+        </div>
+
+        <div class="promo-card">
+          <div class="promo-head">
+            <strong class="serif" style="font-size:1.08rem;">Konto Student</strong>
+            <span class="promo-bonus">+250 zł</span>
+          </div>
+          <p class="muted">Dla uczniów i studentów — 0 zł za konto oraz cashback 5% (demo).</p>
+        </div>
+
+        <div class="promo-card">
+          <div class="promo-head">
+            <strong class="serif" style="font-size:1.08rem;">Konto Duo</strong>
+            <span class="promo-bonus">+350 zł</span>
+          </div>
+          <p class="muted">Wspólny styl i bonus na start dla par lub współlokatorów.</p>
+        </div>
+
+        <div class="promo-card">
+          <div class="promo-head">
+            <strong class="serif" style="font-size:1.08rem;">Konto Business</strong>
+            <span class="promo-bonus">+750 zł</span>
+          </div>
+          <p class="muted">Dla freelancerów i małych firm — najwyższy bonus powitalny.</p>
+        </div>
+
+        <div class="promo-card featured">
+          <div class="promo-head">
+            <strong class="serif" style="font-size:1.08rem;">Konto Premium</strong>
+            <span class="promo-bonus">+500 zł</span>
+          </div>
+          <p class="muted">Złota edycja karty Metal, podwyższone limity i priorytetowe wsparcie.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL ADMINA -->
+    <section id="adminSection" style="display:none;">
+      <div class="grid-3">
+        <div class="card" style="margin-bottom:0;">
+          <div class="muted">Liczba klientów (lokalnie)</div>
+          <div class="balance serif" id="adminUserCount">0</div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <div class="muted">Łączne środki</div>
+          <div class="balance serif" id="adminTotalFunds">0,00 zł</div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <div class="muted">Liczba operacji</div>
+          <div class="balance serif" id="adminTxCount">0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+          <h2 class="serif" style="font-size:1.35rem;">Zarządzanie użytkownikami</h2>
+          <button type="button" class="btn btn-danger btn-sm" onclick="resetDemo()">Wyczyść dane lokalne</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Login</th>
+                <th>Imię i nazwisko</th>
+                <th>Konto</th>
+                <th>Saldo</th>
+                <th>Akcje</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="serif" style="font-size:1.35rem; margin-bottom:0.8rem;">Ostatnie operacje</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Konto</th>
+                <th>Data</th>
+                <th>Opis</th>
+                <th>Kwota</th>
+              </tr>
+            </thead>
+            <tbody id="adminTxBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL KLIENTA -->
+    <section id="dashboardSection" style="display:none;">
+      <div class="grid-top">
+        <div class="card" style="margin-bottom:0;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+            <span class="muted">Dostępne środki</span>
+            <span class="tier-badge" id="tierBadge">SMART</span>
+          </div>
+          <div class="balance serif" id="balanceText">0,00 zł</div>
+          <div class="muted">Numer rachunku: <span class="mono" id="ibanText"></span></div>
+        </div>
+
+        <div class="metal-card" id="visualCard">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="serif" style="font-size:1.25rem; font-weight:700;">Medium Bank</span>
+            <span class="muted" id="cardTierLabel">SMART</span>
+          </div>
+          <div class="mono" style="letter-spacing:0.14em;">4532 •••• •••• <span id="cardLast4">0000</span></div>
+          <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:#d4d4d8;">
+            <span id="cardHolder">KLIENT</span>
+            <span>12/30</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-actions">
+        <div class="card">
+          <h2 class="serif" style="font-size:1.3rem; margin-bottom:0.8rem;">Wpłata / Wypłata demo</h2>
+          <form onsubmit="adjustBalance(event)">
+            <label for="adjustType">Operacja</label>
+            <select id="adjustType">
+              <option value="deposit">Wpłata środków</option>
+              <option value="withdraw">Wypłata środków</option>
+            </select>
+            <label for="adjustAmount">Kwota (PLN)</label>
+            <input id="adjustAmount" type="number" step="0.01" min="0.01" required placeholder="500.00" />
+            <div id="adjustMsg" class="msg"></div>
+            <button class="btn btn-primary" type="submit">Zatwierdź</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 class="serif" style="font-size:1.3rem; margin-bottom:0.5rem;">Twoje korzyści w planie</h2>
+          <p class="promo-bonus" id="planPromoTitle" style="margin-bottom:0.5rem;"></p>
+          <p class="muted" id="planPromoDesc" style="margin-bottom:1rem;"></p>
+          <div class="muted" style="font-size:0.8rem; border-top:1px solid var(--border); padding-top:0.75rem;">
+            Dane konta zapisują się lokalnie w Twojej przeglądarce (wersja edukacyjna / portfolio).
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="serif" style="font-size:1.3rem; margin-bottom:0.8rem;">Historia operacji</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Opis</th>
+                <th>Kwota</th>
+              </tr>
+            </thead>
+            <tbody id="txBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_USERS = 'medium_bank_users_v4';
+    const STORAGE_SESSION = 'medium_bank_session_v4';
+
+    const ADMIN_CREDENTIALS = {
+      username: 'admin',
+      password: btoa('admin2026')
+    };
+
+    const PLANS = {
+      smart: {
+        label: 'Smart',
+        bonus: 150.00,
+        promoTitle: 'Konto Smart — 0 zł za prowadzenie',
+        promoDesc: 'Bonus 150 zł na start. Prosty rachunek bez zbędnych opłat na co dzień.'
+      },
+      student: {
+        label: 'Student',
+        bonus: 250.00,
+        promoTitle: 'Konto Student — cashback 5% (demo)',
+        promoDesc: 'Bonus 250 zł na start, 0 zł za prowadzenie i wirtualny cashback 5%.'
+      },
+      duo: {
+        label: 'Duo',
+        bonus: 350.00,
+        promoTitle: 'Konto Duo — pakiet dla dwojga',
+        promoDesc: 'Bonus 350 zł na start, fioletowa edycja karty i wygodne rozliczenia.'
+      },
+      business: {
+        label: 'Business',
+        bonus: 750.00,
+        promoTitle: 'Konto Business — najwyższy bonus',
+        promoDesc: 'Bonus 750 zł na start, zielona edycja karty i pakiet pod działalność.'
+      },
+      premium: {
+        label: 'Premium',
+        bonus: 500.00,
+        promoTitle: 'Konto Premium — Złota Karta Metal',
+        promoDesc: 'Bonus 500 zł na start, podwyższone limity oraz priorytetowe wsparcie.'
+      }
+    };
+
+    function loadUsers() {
+      try {
+        const raw = localStorage.getItem(STORAGE_USERS);
+        return raw ? JSON.parse(raw) : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
+    }
+
+    function fmt(val) {
+      return Number(val || 0).toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' zł';
+    }
+
+    function switchTab(mode) {
+      const tabs = document.getElementById('authTabs');
+      const loginForm = document.getElementById('loginForm');
+      const regForm = document.getElementById('registerForm');
+      const resetForm = document.getElementById('resetForm');
+      const tabLogin = document.getElementById('tabLogin');
+      const tabRegister = document.getElementById('tabRegister');
+
+      document.getElementById('loginMsg').textContent = '';
+      document.getElementById('regMsg').textContent = '';
+      document.getElementById('resetMsg').textContent = '';
+
+      if (mode === 'reset') {
+        tabs.style.display = 'none';
+        loginForm.style.display = 'none';
+        regForm.style.display = 'none';
+        resetForm.style.display = 'block';
+        return;
+      }
+
+      tabs.style.display = 'grid';
+      resetForm.style.display = 'none';
+
+      const isLogin = mode === 'login';
+      loginForm.style.display = isLogin ? 'block' : 'none';
+      regForm.style.display = isLogin ? 'none' : 'block';
+      tabLogin.classList.toggle('active', isLogin);
+      tabRegister.classList.toggle('active', !isLogin);
+    }
+
+    function registerUser(e) {
+      e.preventDefault();
+      const name = document.getElementById('regName').value.trim();
+      const username = document.getElementById('regUsername').value.trim().toLowerCase();
+      const password = document.getElementById('regPassword').value;
+      const tier = document.getElementById('regTier').value;
+      const msg = document.getElementById('regMsg');
+
+      if (username === ADMIN_CREDENTIALS.username) {
+        msg.textContent = 'Ten login jest zarezerwowany.';
+        msg.className = 'msg err';
+        return;
+      }
+
+      const users = loadUsers();
+      if (users[username]) {
+        msg.textContent = 'Taki login już istnieje.';
+        msg.className = 'msg err';
+        return;
+      }
+
+      const plan = PLANS[tier] || PLANS.smart;
+      const rand4 = String(Math.floor(1000 + Math.random() * 9000));
+      users[username] = {
+        name,
+        password: btoa(password),
+        tier,
+        iban: `PL88 2490 0005 0000 4530 ${rand4} 9912`,
+        last4: rand4,
+        balance: plan.bonus,
+        tx: [{ date: 'Dzisiaj', desc: `Bonus powitalny — Konto ${plan.label}`, amount: plan.bonus }]
+      };
+      saveUsers(users);
+      localStorage.setItem(STORAGE_SESSION, username);
+      e.target.reset();
+      render();
+    }
+
+    function resetPassword(e) {
+      e.preventDefault();
+      const username = document.getElementById('resetUsername').value.trim().toLowerCase();
+      const name = document.getElementById('resetName').value.trim().toLowerCase();
+      const newPass = document.getElementById('resetNewPassword').value;
+      const msg = document.getElementById('resetMsg');
+
+      if (username === ADMIN_CREDENTIALS.username) {
+        msg.textContent = 'Nie można zresetować tego hasła z formularza.';
+        msg.className = 'msg err';
+        return;
+      }
+
+      const users = loadUsers();
+      const u = users[username];
+      if (!u || u.name.trim().toLowerCase() !== name) {
+        msg.textContent = 'Nieprawidłowy login lub imię i nazwisko.';
+        msg.className = 'msg err';
+        return;
+      }
+
+      u.password = btoa(newPass);
+      saveUsers(users);
+      e.target.reset();
+      msg.textContent = 'Hasło zostało zmienione! Możesz się teraz zalogować.';
+      msg.className = 'msg ok';
+    }
+
+    function loginUser(e) {
+      e.preventDefault();
+      const username = document.getElementById('loginUsername').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value;
+      const msg = document.getElementById('loginMsg');
+
+      if (username === ADMIN_CREDENTIALS.username && btoa(password) === ADMIN_CREDENTIALS.password) {
+        msg.textContent = '';
+        localStorage.setItem(STORAGE_SESSION, '__ADMIN__');
+        e.target.reset();
+        render();
+        return;
+      }
+
+      const users = loadUsers();
+      const u = users[username];
+      if (!u || u.password !== btoa(password)) {
+        msg.textContent = 'Nieprawidłowy login lub hasło.';
+        msg.className = 'msg err';
+        return;
+      }
+      msg.textContent = '';
+      localStorage.setItem(STORAGE_SESSION, username);
+      e.target.reset();
+      render();
+    }
+
+    function logout() {
+      localStorage.removeItem(STORAGE_SESSION);
+      render();
+    }
+
+    function adminAddFunds(username) {
+      const val = prompt(`Ile PLN dodać (lub odjąć ze znakiem -) użytkownikowi ${username}?`, '500');
+      if (val === null) return;
+      const amount = parseFloat(val.replace(',', '.'));
+      if (isNaN(amount) || amount === 0) return;
+
+      const users = loadUsers();
+      if (!users[username]) return;
+
+      const now = new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+      users[username].balance += amount;
+      users[username].tx.unshift({ date: `Dziś ${now}`, desc: 'Korekta salda przez Administratora', amount });
+      saveUsers(users);
+      render();
+    }
+
+    function adminResetPassword(username) {
+      const newPass = prompt(`Wpisz nowe hasło (min. 4 znaki) dla użytkownika ${username}:`);
+      if (newPass === null) return;
+      if (newPass.trim().length < 4) {
+        alert('Hasło musi mieć minimum 4 znaki.');
+        return;
+      }
+
+      const users = loadUsers();
+      if (!users[username]) return;
+      users[username].password = btoa(newPass.trim());
+      saveUsers(users);
+      alert(`Hasło użytkownika ${username} zostało zmienione.`);
+    }
+
+    function adminDeleteUser(username) {
+      if (!confirm(`Czy na pewno chcesz usunąć konto "${username}"?`)) return;
+      const users = loadUsers();
+      delete users[username];
+      saveUsers(users);
+      render();
+    }
+
+    function resetDemo() {
+      if (!confirm('Usunąć wszystkie lokalnie zapisane konta?')) return;
+      localStorage.removeItem(STORAGE_USERS);
+      render();
+    }
+
+    function adjustBalance(e) {
+      e.preventDefault();
+      const me = localStorage.getItem(STORAGE_SESSION);
+      const type = document.getElementById('adjustType').value;
+      const amount = parseFloat(document.getElementById('adjustAmount').value);
+      const msg = document.getElementById('adjustMsg');
+
+      const users = loadUsers();
+      if (!users[me]) return;
+      if (type === 'withdraw' && users[me].balance < amount) {
+        msg.textContent = 'Za mało środków na wypłatę.';
+        msg.className = 'msg err';
+        return;
+      }
+
+      const now = new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+      if (type === 'deposit') {
+        users[me].balance += amount;
+        users[me].tx.unshift({ date: `Dziś ${now}`, desc: 'Wpłata środków (demo)', amount });
+      } else {
+        users[me].balance -= amount;
+        users[me].tx.unshift({ date: `Dziś ${now}`, desc: 'Wypłata środków (demo)', amount: -amount });
+      }
+
+      saveUsers(users);
+      e.target.reset();
+      msg.textContent = 'Zapisano operację.';
+      msg.className = 'msg ok';
+      render();
+    }
+
+    function render() {
+      const me = localStorage.getItem(STORAGE_SESSION);
+      const users = loadUsers();
+      const auth = document.getElementById('authSection');
+      const dash = document.getElementById('dashboardSection');
+      const admin = document.getElementById('adminSection');
+      const navRight = document.getElementById('navRight');
+      const adminBadge = document.getElementById('adminBadge');
+
+      if (!me) {
+        auth.style.display = 'grid';
+        dash.style.display = 'none';
+        admin.style.display = 'none';
+        navRight.style.display = 'none';
+        adminBadge.style.display = 'none';
+        switchTab('login');
+        return;
+      }
+
+      auth.style.display = 'none';
+      navRight.style.display = 'flex';
+
+      if (me === '__ADMIN__') {
+        dash.style.display = 'none';
+        admin.style.display = 'block';
+        adminBadge.style.display = 'inline-block';
+        document.getElementById('navUser').textContent = 'Administrator';
+
+        const keys = Object.keys(users);
+        let totalFunds = 0;
+        const allTx = [];
+
+        if (keys.length === 0) {
+          document.getElementById('adminUsersBody').innerHTML = `
+            <tr><td colspan="5" class="muted" style="text-align:center; padding:1.5rem;">Brak zarejestrowanych kont w tej przeglądarce.</td></tr>
+          `;
+        } else {
+          document.getElementById('adminUsersBody').innerHTML = keys.map(k => {
+            const u = users[k];
+            const plan = PLANS[u.tier] || PLANS.smart;
+            totalFunds += u.balance;
+            u.tx.forEach(t => allTx.push({ user: k, ...t }));
+            return `
+              <tr>
+                <td class="mono">${k}</td>
+                <td>${u.name}</td>
+                <td><span class="tier-badge">${plan.label}</span></td>
+                <td style="font-weight:600;">${fmt(u.balance)}</td>
+                <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm" onclick="adminAddFunds('${k}')">± Saldo</button>
+                  <button type="button" class="btn btn-sm" onclick="adminResetPassword('${k}')">Hasło</button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="adminDeleteUser('${k}')">Usuń</button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        document.getElementById('adminUserCount').textContent = keys.length;
+        document.getElementById('adminTotalFunds').textContent = fmt(totalFunds);
+        document.getElementById('adminTxCount').textContent = allTx.length;
+
+        document.getElementById('adminTxBody').innerHTML = allTx.length
+          ? allTx.slice(0, 30).map(t => `
+              <tr>
+                <td class="mono">${t.user}</td>
+                <td class="muted">${t.date}</td>
+                <td>${t.desc}</td>
+                <td class="${t.amount >= 0 ? 'plus' : 'minus'}">${t.amount >= 0 ? '+' : ''}${fmt(t.amount)}</td>
+              </tr>
+            `).join('')
+          : `<tr><td colspan="4" class="muted" style="text-align:center; padding:1.25rem;">Brak operacji.</td></tr>`;
+        return;
+      }
+
+      if (!users[me]) {
+        logout();
+        return;
+      }
+
+      admin.style.display = 'none';
+      adminBadge.style.display = 'none';
+      dash.style.display = 'block';
+
+      const u = users[me];
+      const plan = PLANS[u.tier] || PLANS.smart;
+      const visualCard = document.getElementById('visualCard');
+
+      document.getElementById('navUser').textContent = u.name;
+      document.getElementById('tierBadge').textContent = plan.label;
+      document.getElementById('cardTierLabel').textContent = plan.label.toUpperCase();
+      document.getElementById('balanceText').textContent = fmt(u.balance);
+      document.getElementById('ibanText').textContent = u.iban;
+      document.getElementById('cardLast4').textContent = u.last4;
+      document.getElementById('cardHolder').textContent = u.name.toUpperCase();
+      document.getElementById('planPromoTitle').textContent = plan.promoTitle;
+      document.getElementById('planPromoDesc').textContent = plan.promoDesc;
+
+      visualCard.className = 'metal-card' + (['student', 'duo', 'business', 'premium'].includes(u.tier) ? ` ${u.tier}` : '');
+
+      document.getElementById('txBody').innerHTML = u.tx.map(t => `
+        <tr>
+          <td class="muted">${t.date}</td>
+          <td>${t.desc}</td>
+          <td class="${t.amount >= 0 ? 'plus' : 'minus'}">${t.amount >= 0 ? '+' : ''}${fmt(t.amount)}</td>
+        </tr>
+      `).join('');
+    }
+
+    render();
+  </script>
+</body>
+</html>
